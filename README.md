@@ -78,6 +78,9 @@ reproducibility. This remains experimental inspection tooling, not Milestone 2.
 
 ## Scope and documentation
 
+See [CHANGELOG](CHANGELOG.md) for the implementation history and
+[AGENTS.md](AGENTS.md) for repository collaboration and evidence standards.
+
 See [SoundSpaces setup and reproduction](docs/setup.md) for pinned versions and
 installation history, and [the game specification](docs/game_spec.md) for
 actions, rewards, STOP, and timeout semantics.
