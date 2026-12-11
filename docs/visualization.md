@@ -26,6 +26,11 @@ export NUMBA_CACHE_DIR="$CACHE_DIR/numba-cache"
 export MESA_SHADER_CACHE_DIR="$CACHE_DIR/mesa-cache"
 ```
 
+Prefix simulator commands with `bash scripts/run_software.sh` as below. The
+launcher builds a small EGL adapter in `/tmp` using the existing `cc` and EGL
+headers, then selects only Mesa’s software device and forces llvmpipe. It does
+not rebuild Habitat-Sim or change device permissions. See [EGL diagnosis](egl-wsl.md).
+
 These exports affect only the current shell. Open VS Code with `code .` from
 a fresh WSL terminal before restricting PATH. Select the existing `ss/bin/python`
 interpreter in VS Code if its Python extension is available.
@@ -34,9 +39,9 @@ interpreter in VS Code if its Python extension is available.
 Run the original simulator checks:
 
 ```bash
-python scripts/verify_soundspaces.py --output-dir "$RUN_DIR/verification"
-python -m unittest discover -s tests -v
-python scripts/run_manual_episode.py
+bash scripts/run_software.sh python scripts/verify_soundspaces.py --output-dir "$RUN_DIR/verification"
+bash scripts/run_software.sh python -m unittest discover -s tests -v
+bash scripts/run_software.sh python scripts/run_manual_episode.py
 ```
 
 The manual episode is scripted: reset, left turn, forward, right turn, STOP.
@@ -69,9 +74,9 @@ native GUI viewer, CUDA, or training stack is required for this demonstration.
 ## Generate a proof image, record, then render
 
 ```bash
-python scripts/experimental/render_rgb.py --output "$RUN_DIR/rgb-proof"
-python scripts/experimental/offscreen_episode.py record --output "$RUN_DIR/episode"
-python scripts/experimental/offscreen_episode.py render \
+bash scripts/run_software.sh python scripts/experimental/render_rgb.py --output "$RUN_DIR/rgb-proof"
+bash scripts/run_software.sh python scripts/experimental/offscreen_episode.py record --output "$RUN_DIR/episode"
+bash scripts/run_software.sh python scripts/experimental/offscreen_episode.py render \
   --episode "$RUN_DIR/episode/episode.json" --output "$RUN_DIR/views"
 ```
 
@@ -124,8 +129,8 @@ The recorder does not add RGB to the environment observation dictionary.
 For a second independent execution and exact comparison of navigation state:
 
 ```bash
-python scripts/experimental/offscreen_episode.py record --output "$RUN_DIR/control"
-python scripts/experimental/offscreen_episode.py compare \
+bash scripts/run_software.sh python scripts/experimental/offscreen_episode.py record --output "$RUN_DIR/control"
+bash scripts/run_software.sh python scripts/experimental/offscreen_episode.py compare \
   --episode "$RUN_DIR/episode/episode.json" \
   --control "$RUN_DIR/control/episode.json" \
   --output "$RUN_DIR/mechanics-validation.json"

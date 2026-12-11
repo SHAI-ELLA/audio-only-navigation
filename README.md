@@ -28,10 +28,16 @@ CACHE_DIR="$(mktemp -d /tmp/audio-navigation-cache-XXXXXXXX)"
 export NUMBA_CACHE_DIR="$CACHE_DIR/numba-cache"
 export MESA_SHADER_CACHE_DIR="$CACHE_DIR/mesa-cache"
 
-python scripts/verify_soundspaces.py --output-dir "$RUN_DIR/verification"
-python -m unittest discover -s tests -v
-python scripts/run_manual_episode.py
+bash scripts/run_software.sh python scripts/verify_soundspaces.py --output-dir "$RUN_DIR/verification"
+bash scripts/run_software.sh python -m unittest discover -s tests -v
+bash scripts/run_software.sh python scripts/run_manual_episode.py
 ```
+
+The launcher selects Mesa’s software EGL device explicitly and forces llvmpipe.
+It compiles a small process-local adapter in `/tmp` using the existing C compiler
+and EGL headers; it does not rebuild Habitat-Sim. Plain `LIBGL_ALWAYS_SOFTWARE=1`
+is insufficient when WSL exposes a hardware EGL device first. See the
+[EGL diagnosis](docs/egl-wsl.md) for evidence and limitations.
 
 The verification script saves a **mono** impulse-response WAV. The navigation
 episode returns **binaural** audio and runs a fixed action sequence; it is not a
@@ -49,9 +55,9 @@ The separate scripts below record the unchanged environment and render its
 saved poses in another process using Habitat-Sim's existing offscreen renderer:
 
 ```bash
-python scripts/experimental/render_rgb.py --output "$RUN_DIR/rgb-proof"
-python scripts/experimental/offscreen_episode.py record --output "$RUN_DIR/episode"
-python scripts/experimental/offscreen_episode.py render \
+bash scripts/run_software.sh python scripts/experimental/render_rgb.py --output "$RUN_DIR/rgb-proof"
+bash scripts/run_software.sh python scripts/experimental/offscreen_episode.py record --output "$RUN_DIR/episode"
+bash scripts/run_software.sh python scripts/experimental/offscreen_episode.py render \
   --episode "$RUN_DIR/episode/episode.json" --output "$RUN_DIR/views"
 ```
 
