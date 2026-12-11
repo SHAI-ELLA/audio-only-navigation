@@ -82,7 +82,9 @@ Additional build configuration, without further source patches:
 - Two compiler jobs limit memory use on the 8 GB WSL instance.
 - Build headless, with audio enabled; CUDA, Bullet, and GUI viewers are disabled.
 - The smoke test uses `gpu_device_id=-1` and Mesa software rendering
-  (`LIBGL_ALWAYS_SOFTWARE=1`) to avoid CUDA/EGL device matching. A 16×16 depth
+  (`LIBGL_ALWAYS_SOFTWARE=1`) to avoid CUDA device matching. This does not
+  select the software EGL device: use `scripts/run_software.sh` when running
+  the pinned stack (see [WSL EGL diagnosis](egl-wsl.md)). A 16×16 depth
   sensor initializes the renderer because this branch otherwise skips loading
   geometry. This is an internal geometry requirement, not a sensing pipeline.
 - Import `quaternion` before `habitat_sim`, following upstream's native pointer
@@ -124,7 +126,7 @@ python -m pip install --no-deps --no-build-isolation \
 ```bash
 PATH="$HOME/miniconda3/envs/ss/bin:/usr/local/bin:/usr/bin:/bin" \
 LIBGL_ALWAYS_SOFTWARE=1 NUMBA_CACHE_DIR=/tmp/numba-cache \
-  "$HOME/miniconda3/envs/ss/bin/python" scripts/verify_soundspaces.py
+  bash scripts/run_software.sh "$HOME/miniconda3/envs/ss/bin/python" scripts/verify_soundspaces.py
 ```
 
 The script imports all three packages and uses Habitat-Sim's SoundSpaces 2 audio
